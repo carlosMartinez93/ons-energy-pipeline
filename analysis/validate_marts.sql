@@ -1,16 +1,16 @@
 -- Checks the README numbers against the dbt marts in BigQuery (2024, R$/MWh).
 -- `expected` was computed from the public ONS files by validate_findings.py.
--- Change dbt_dev if your target dataset has another name.
+-- Reads dbt_ci, the dataset that CI builds. Change it to check another target.
 
 with daily as (
 
-    select * from `ons-energy-pipeline.dbt_dev.mart_ons__daily_subsystem_balance`
+    select * from `ons-energy-pipeline.dbt_ci.mart_ons__daily_subsystem_balance`
 
 ),
 
 hourly as (
 
-    select * from `ons-energy-pipeline.dbt_dev.mart_ons__hourly_subsystem_balance`
+    select * from `ons-energy-pipeline.dbt_ci.mart_ons__hourly_subsystem_balance`
 
 ),
 
