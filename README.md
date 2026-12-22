@@ -41,7 +41,7 @@ NE, SE, S).
 ## Architecture
 
 ```
-download_ons_data.py  →  BigQuery (raw_ons)  →  dbt Core  →  Power BI
+download_ons_data.py  →  BigQuery (raw_ons)  →  dbt Core 
                                                       │
                                             staging → intermediate → marts
                                                       │
