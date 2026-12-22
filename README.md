@@ -4,12 +4,14 @@
 
 In 2024, Brazil's marginal operation cost (CMO) in the Southeast went from about R$ 7/MWh in January–June to R$ 516/MWh in October. This project traces that swing from public grid data to a set of recommendations for companies that buy power in the free market.
 
-**Stack:** Python → BigQuery → dbt Core → GitHub Actions
+**Stack:** Python → BigQuery → dbt Core → GitHub Actions → Power BI
 
 | Part of the case | Question | Where |
 |---|---|---|
-| Cost (this repo) | When and where was power expensive in 2024? | dbt marts + validation script |
+| Cost (this repo) | When and where was power expensive in 2024? | dbt marts + Power BI report |
 | Context ([brazil-energy-matrix](https://github.com/carlosMartinez93/brazil-energy-matrix)) | How did the generation mix change from 2016 to 2025? | Plotly Dash app, fed by this repo's monthly mart |
+
+![Power BI overview page](docs/img/01-overview.png)
 
 ## Problem
 
@@ -94,12 +96,22 @@ Each item separates what the data shows from what I infer.
 
 ## Limitations
 
-- **The cost marts cover 2024 only.** One year cannot establish seasonality. The 2021–2025 check above runs outside the warehouse, in the validation script.
+- **The cost marts and the Power BI report cover 2024 only.** One year cannot establish seasonality. The 2021–2025 check above runs outside the warehouse, in the validation script.
 - **CMO is a proxy.** Real exposure depends on the PLD, the contract, grid tariffs, charges and taxes, none of which are modeled. The PLD approximation skips the daily structural cap.
 - **Averages hide extremes.** September and October hold 69% of the sum of SE hourly CMO in 2024, so annual hour and weekday averages mostly describe those months.
 - **Averages across hours are not weighted by load.**
 - **The data does not identify the marginal plant.** It shows the generation mix next to the cost, not which source set it.
 - **Four days of 2024 have no CMO data** (2024-02-08, 02-17, 07-13 and 12-29). The cause is not confirmed.
+
+## Power BI report
+
+Five pages: Home, Overview, Cost and Data Quality, Geography, Seasonal Patterns. Star schema with two fact tables (daily and hourly marts) and two shared dimensions (`dim_date`, `dim_subsystem`).
+
+| Cost and Data Quality | Geography | Seasonal Patterns |
+|---|---|---|
+| ![Cost and Data Quality](docs/img/02-cost-data-quality.png) | ![Geography](docs/img/03-geography.png) | ![Seasonal Patterns](docs/img/04-seasonal-patterns.png) |
+
+The renewable share vs. CMO chart on the Geography page shows October 2024, the peak cost month.
 
 ---
 
@@ -110,7 +122,7 @@ Each item separates what the data shows from what I infer.
 ```
 ONS open data
    └─► Python ingestion ─► BigQuery (raw_ons) ─► dbt staging ─► intermediate ─► marts
-                                                                                 ├─► daily and hourly cost marts (2024)
+                                                                                 ├─► Power BI report (2024 cost)
                                                                                  └─► brazil-energy-matrix (2016–2025 mix)
 ```
 
@@ -134,7 +146,7 @@ cost scope; the `*_historico` scripts handle the multi-year energy balance.
   and the cost join excludes it, because CMO has no national row.
 - **Grain mismatch resolved in dbt.** Energy balance is hourly and CMO is
   half-hourly. The intermediate layer averages the two readings per hour, so
-  consumers only see one grain.
+  Power BI only sees one grain.
 - **Known gap, documented and tested.** 768 half-hourly CMO rows are missing
   in 2024: 4 full days, in all 4 subsystems. `test_cmo_no_new_gaps` ignores
   those dates and fails if a new gap appears.
@@ -183,6 +195,6 @@ dbt build
 - [x] Ingestion, BigQuery load, dbt models (staging/intermediate/marts)
 - [x] Data quality tests and documented CMO gap
 - [x] CI/CD via GitHub Actions
+- [x] Power BI report (5 pages) on the daily and hourly marts
 - [x] Findings validated against the public ONS files
-- [ ] Load CMO for 2021–2025 into the marts
-- [ ] Publish the Power BI report
+- [ ] Load CMO for 2021–2025 into the marts and extend the report
