@@ -7,8 +7,7 @@ subsystem. Built to demonstrate production-grade data engineering practices
 portfolio.
 
 **Stack:** Python (ingestion) → BigQuery (raw layer) → dbt Core (staging /
-intermediate / marts, tested) → GitHub Actions (CI) → Power BI (consumption)
-
+intermediate / marts, tested) → GitHub Actions (CI) 
 ---
 
 ## Problem
@@ -88,7 +87,7 @@ them into the `raw_ons` BigQuery dataset.
 
 ## Testing
 
-10 dbt tests: `unique`/`not_null`/`accepted_values` on the staging and
+21 dbt tests: `unique`/`not_null`/`accepted_values` on the staging and
 intermediate models, plus the custom `test_cmo_no_new_gaps` singular test
 described above. Run with `dbt test` or `dbt build`.
 
